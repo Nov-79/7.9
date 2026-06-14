@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI品牌舆情预警与危机回应官 v2.0</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== 顶栏 ==================== -->
+  <header class="top-bar">
+    <div class="logo">
+      <svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="currentColor" opacity="0.6"/></svg>
+      <span>AI舆情预警官</span>
+      <span class="ver">v2.0</span>
+    </div>
+    <div class="header-info">
+      <span class="tag-status live">实时监控中</span>
+      <span class="tag-status engine">AI引擎 v3.5</span>
+      <span class="header-time" id="headerTime">--</span>
+    </div>
+  </header>
+
+  <div class="main-layout">
+
+    <!-- ==================== 输入视图 ==================== -->
+    <section class="input-view" id="inputView">
+
+      <!-- 产品介绍 -->
+      <div class="hero-intro">
+        <div class="hero-icon">
+          <svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="8" fill="currentColor" opacity="0.5"/><line x1="24" y1="2" x2="24" y2="16" stroke="currentColor" stroke-width="2"/><line x1="24" y1="32" x2="24" y2="46" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <h1>AI品牌舆情预警与危机回应官</h1>
+        <p class="hero-subtitle">基于多平台社交媒体评论的智能危机沟通系统 — 从数据监测到策略输出的全链路闭环</p>
+        <div class="hero-features">
+          <div class="hf-card">
+            <span class="hf-icon">🔍</span>
+            <span class="hf-title">智能分析</span>
+            <span class="hf-desc">情感识别 · 关键词提取 · 危机分类</span>
+          </div>
+          <div class="hf-card">
+            <span class="hf-icon">⚡</span>
+            <span class="hf-title">快速响应</span>
+            <span class="hf-desc">5S策略 · 回应模板 · 行动清单</span>
+          </div>
+          <div class="hf-card">
+            <span class="hf-icon">📊</span>
+            <span class="hf-title">可视化报告</span>
+            <span class="hf-desc">ECharts图表 · PDF导出 · 数据摘要</span>
+          </div>
+          <div class="hf-card">
+            <span class="hf-icon">🛡️</span>
+            <span class="hf-title">信任修复</span>
+            <span class="hf-desc">方案输出 · 发布矩阵 · 案例参考</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-wrapper">
+        <div class="panel-title">评论数据输入</div>
+
+        <div class="input-tabs">
+          <button class="tab-btn active" data-tab="manual">手动输入</button>
+          <button class="tab-btn" data-tab="demo">模拟场景</button>
+        </div>
+
+        <!-- 手动输入 -->
+        <div class="tab-content" id="tabManual">
+          <textarea id="commentInput" placeholder="粘贴评论内容，每行一条，或使用分号分隔...&#10;&#10;示例：&#10;这个产品太差了，用了一次就坏了&#10;客服态度极差，再也不买了&#10;产品外观还行但品控真的糟糕&#10;降价太快了刚买就亏了三百块"></textarea>
+          <div class="platform-tags">
+            <span class="tag-plat sel" data-p="weibo">微博</span>
+            <span class="tag-plat" data-p="xiaohongshu">小红书</span>
+            <span class="tag-plat" data-p="douyin">抖音</span>
+            <span class="tag-plat" data-p="bilibili">B站</span>
+          </div>
+          <button class="btn-analyze" id="btnAnalyze">开始舆情分析</button>
+        </div>
+
+        <!-- 模拟场景 -->
+        <div class="tab-content hidden" id="tabDemo">
+          <p class="demo-desc">选择一个预设品牌危机场景，系统将加载该品牌的社媒评论数据并生成完整的舆情分析报告。</p>
+          <div class="scenario-list" id="scenarioList"></div>
+          <button class="btn-analyze" id="btnDemo">加载选中场景并分析</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 报告视图 ==================== -->
+    <section class="report-view hidden" id="reportView">
+
+      <!-- 报告工具栏 -->
+      <div class="report-toolbar">
+        <button class="btn-back" id="btnBackToInput">&larr; 返回输入</button>
+        <span class="toolbar-title">舆情分析报告</span>
+        <div class="export-bar">
+          <button class="btn primary" id="btnExportReport">生成PDF报告</button>
+          <button class="btn" id="btnExportText">导出文字摘要</button>
+          <button class="btn" id="btnExportJSON">导出JSON数据</button>
+          <span class="export-msg" id="exportMsg"></span>
+        </div>
+      </div>
+
+      <!-- 空状态 -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-logo"><span>�</span></div>
+        <h2>AI品牌舆情预警与危机回应官</h2>
+        <p class="subtitle">基于多平台社媒评论分析的智能危机沟通系统 — 从数据监测到策略输出的全链路闭环</p>
+        <div class="capability-grid">
+          <div class="cap-item"><span class="cap-num">01</span><span class="cap-text">多平台评论智能聚合</span></div>
+          <div class="cap-item"><span class="cap-num">02</span><span class="cap-text">情感倾向精准识别</span></div>
+          <div class="cap-item"><span class="cap-num">03</span><span class="cap-text">风险等级实时评估</span></div>
+          <div class="cap-item"><span class="cap-num">04</span><span class="cap-text">危机类型自动分类</span></div>
+          <div class="cap-item"><span class="cap-num">05</span><span class="cap-text">5S策略智能生成</span></div>
+          <div class="cap-item"><span class="cap-num">06</span><span class="cap-text">信任修复方案输出</span></div>
+        </div>
+        <p class="hint-text">在上方输入评论数据或选择模拟场景，AI分析后将自动切换至报告界面</p>
+      </div>
+
+      <!-- ================ 分析结果 ================ -->
+      <div class="result-container hidden" id="resultContainer">
+
+        <!-- ===== 1. 舆情概览仪表板 ===== -->
+        <div class="section-header">
+          <span class="sec-num">01</span>
+          <span class="sec-title">舆情概览仪表板</span>
+          <span class="sec-sub">· KPI Dashboard</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-box"><div class="kpi-icon">📝</div><div class="kpi-label">评论总数</div><div class="kpi-val" id="cvTotal">--</div></div>
+          <div class="kpi-box neg"><div class="kpi-icon">⚠️</div><div class="kpi-label">负面评论</div><div class="kpi-val" id="cvNegative">--</div></div>
+          <div class="kpi-box warn"><div class="kpi-icon">📄</div><div class="kpi-label">中性评论</div><div class="kpi-val" id="cvNeutral">--</div></div>
+          <div class="kpi-box pos"><div class="kpi-icon">👍</div><div class="kpi-label">正面评论</div><div class="kpi-val" id="cvPositive">--</div></div>
+          <div class="kpi-box neg"><div class="kpi-icon">📈</div><div class="kpi-label">负面情绪指数</div><div class="kpi-val" id="cvSentimentIndex">--</div></div>
+          <div class="kpi-box warn"><div class="kpi-icon">🔥</div><div class="kpi-label">舆情传播热度</div><div class="kpi-val sm" id="cvSpreadHeat">--</div></div>
+          <div class="kpi-box"><div class="kpi-icon">⏱️</div><div class="kpi-label">建议响应时间</div><div class="kpi-val sm" id="cvResponseTime">--</div></div>
+        </div>
+
+        <!-- ===== 2. 危机事件档案 ===== -->
+        <div class="section-header">
+          <span class="sec-num">02</span>
+          <span class="sec-title">危机事件档案</span>
+          <span class="sec-sub">· Event Dossier</span>
+        </div>
+        <div class="crisis-bg-panel" id="crisisBgPanel">
+          <div class="crisis-bg-grid">
+            <div class="crisis-bg-item"><span class="crisis-bg-label">品牌名称</span><span class="crisis-bg-value" id="bgBrand">--</span></div>
+            <div class="crisis-bg-item"><span class="crisis-bg-label">所属行业</span><span class="crisis-bg-value" id="bgIndustry">--</span></div>
+            <div class="crisis-bg-item"><span class="crisis-bg-label">危机类型</span><span class="crisis-bg-value" id="bgCrisisType">--</span></div>
+            <div class="crisis-bg-item"><span class="crisis-bg-label">风险等级</span><span class="crisis-bg-value" id="bgRiskLevel">--</span></div>
+            <div class="crisis-bg-item full"><span class="crisis-bg-label">事件概述</span><span class="crisis-bg-value" id="bgOverview">--</span></div>
+            <div class="crisis-bg-item full"><span class="crisis-bg-label">关键时间线</span><span class="crisis-bg-value" id="bgTimeline">--</span></div>
+          </div>
+        </div>
+
+        <!-- ===== 3. 数据洞察分析 ===== -->
+        <div class="section-header">
+          <span class="sec-num">03</span>
+          <span class="sec-title">数据洞察分析</span>
+          <span class="sec-sub">· Data Insights</span>
+        </div>
+
+        <!-- Row A: 情绪饼图 + 风险仪表盘 -->
+        <div class="row-2">
+          <div class="card">
+            <div class="card-head">情绪倾向分布<span class="badge-tag">饼图</span></div>
+            <div class="chart-box" id="chartSentiment"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">舆情风险等级<span class="badge-tag" style="color:var(--red);background:var(--red-light)">实时</span></div>
+            <div class="chart-box" id="chartRisk"></div>
+          </div>
+        </div>
+
+        <!-- Row B: 情感趋势时序图 -->
+        <div class="card full">
+          <div class="card-head">情感趋势变化（模拟7日）<span class="badge-tag">趋势</span></div>
+          <div class="chart-box lg" id="chartTrend"></div>
+        </div>
+
+        <!-- Row C: 关键词云 + 危机类型 -->
+        <div class="row-2">
+          <div class="card"><div class="card-head">高频负面关键词<span class="badge-tag">词云</span></div><div class="chart-box" id="chartWordCloud"></div></div>
+          <div class="card"><div class="card-head">危机类型占比<span class="badge-tag">分类</span></div><div class="chart-box" id="chartCrisisType"></div></div>
+        </div>
+
+        <!-- Row D: 平台情绪对比 + 利益相关者雷达 -->
+        <div class="row-2">
+          <div class="card"><div class="card-head">各平台情绪对比<span class="badge-tag">对比</span></div><div class="chart-box" id="chartPlatform"></div></div>
+          <div class="card"><div class="card-head">利益相关者影响力<span class="badge-tag">雷达</span></div><div class="chart-box" id="chartStakeholder"></div></div>
+        </div>
+
+        <!-- Row E: AISAS模型 + 媒体渠道影响力 -->
+        <div class="row-2">
+          <div class="card"><div class="card-head">AISAS传播模型<span class="badge-tag">模型</span></div><div class="chart-box" id="chartAISAS"></div></div>
+          <div class="card"><div class="card-head">媒体渠道影响力评分<span class="badge-tag">评分</span></div><div class="chart-box" id="chartMedia"></div></div>
+        </div>
+
+        <!-- ===== 4. 舆情传播路径分析 ===== -->
+        <div class="section-header">
+          <span class="sec-num">04</span>
+          <span class="sec-title">舆情传播路径分析</span>
+          <span class="sec-sub">· Propagation Path</span>
+        </div>
+        <div class="card full">
+          <div class="card-head">信息传播路径与关键节点<span class="badge-tag">路径</span></div>
+          <div class="spread-diagram" id="spreadDiagram"></div>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:12px;text-align:center;">
+            箭头方向表示信息传播流向，圆圈大小反映传播影响力。负评从源头→引爆→扩散→沉淀形成完整链路。
+          </p>
+        </div>
+
+        <!-- ===== 5. 评论数据明细 ===== -->
+        <div class="section-header">
+          <span class="sec-num">05</span>
+          <span class="sec-title">评论数据明细</span>
+          <span class="sec-sub">· Raw Data</span>
+        </div>
+        <div class="card full">
+          <div class="analysis-tabs" id="commentFilterTabs">
+            <button class="at-btn active" data-filter="all">全部评论</button>
+            <button class="at-btn" data-filter="negative">负面评论</button>
+            <button class="at-btn" data-filter="neutral">中性评论</button>
+            <button class="at-btn" data-filter="positive">正面评论</button>
+          </div>
+          <div class="comment-table-wrap">
+            <table class="comment-table">
+              <thead><tr><th>#</th><th>评论内容</th><th>平台</th><th>情绪</th><th>关键词</th></tr></thead>
+              <tbody id="commentTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== 6. 危机公关理论框架 ===== -->
+        <div class="section-header">
+          <span class="sec-num">06</span>
+          <span class="sec-title">危机公关理论框架</span>
+          <span class="sec-sub">· Theoretical Framework</span>
+        </div>
+
+        <!-- 5S原则 -->
+        <div class="card full">
+          <div class="card-head">危机公关5S原则 · 应用指导</div>
+          <div class="principle-row" id="principle5S"></div>
+        </div>
+
+        <!-- 危机生命周期 -->
+        <div class="card full">
+          <div class="card-head">危机生命周期模型<span class="badge-tag">阶段</span></div>
+          <div class="chart-box md" id="chartLifecycle"></div>
+        </div>
+
+        <!-- ===== 7. AI策略建议 ===== -->
+        <div class="section-header">
+          <span class="sec-num">07</span>
+          <span class="sec-title">AI策略建议</span>
+          <span class="sec-sub">· Strategy</span>
+        </div>
+
+        <!-- 回应模板 -->
+        <div class="card full">
+          <div class="card-head">官方回应模板（基于5S原则生成）</div>
+          <div class="template-list" id="responseTemplates"></div>
+        </div>
+
+        <!-- 互动建议 + 信任修复 -->
+        <div class="row-2">
+          <div class="card">
+            <div class="card-head">评论区分层互动策略</div>
+            <div class="strategy-list" id="interactionList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">品牌信任修复体系</div>
+            <div class="strategy-list" id="trustList"></div>
+          </div>
+        </div>
+
+        <!-- 发布计划 -->
+        <div class="card full">
+          <div class="card-head">后续内容发布矩阵<span class="badge-tag">时间轴</span></div>
+          <div class="publish-timeline" id="publishTimeline"></div>
+        </div>
+
+        <!-- 行动清单 -->
+        <div class="card full">
+          <div class="card-head">危机应对行动清单<span class="badge-tag" style="color:var(--red);background:var(--red-light)">紧急</span></div>
+          <div class="checklist" id="actionChecklist"></div>
+        </div>
+
+        <!-- ===== 8. 历史案例对比 ===== -->
+        <div class="section-header">
+          <span class="sec-num">08</span>
+          <span class="sec-title">历史危机案例对比</span>
+          <span class="sec-sub">· Historical Cases</span>
+        </div>
+        <div class="card full">
+          <div class="card-head">同行业/同类型危机事件对比分析<span class="badge-tag">参考</span></div>
+          <div class="case-table-wrap">
+            <table class="case-table" id="caseTable">
+              <thead><tr><th>品牌/事件</th><th>行业</th><th>危机类型</th><th>应对策略</th><th>恢复周期</th><th>结果评估</th><th>可借鉴点</th></tr></thead>
+              <tbody id="caseTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== 9. 多场景横向对比 ===== -->
+        <div class="section-header" id="compareDivider" style="display:none">
+          <span class="sec-num">09</span>
+          <span class="sec-title">多场景横向对比</span>
+          <span class="sec-sub">· Cross-Scenario</span>
+        </div>
+        <div class="card full" id="compareCard" style="display:none">
+          <div class="card-head">三个场景关键指标对比<span class="badge-tag">对比</span></div>
+          <div class="chart-box lg" id="chartCompare"></div>
+        </div>
+
+        <!-- ===== 10. 底部总结 ===== -->
+        <div class="card full summary-card">
+          <div class="card-head">舆情分析报告摘要<span class="badge-tag">总结</span></div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </div>
+
+      </div><!-- /result-container -->
+    </section><!-- /report-view -->
+  </div><!-- /main-layout -->
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
